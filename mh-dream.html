@@ -4,21 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MH Dream</title>
-<meta name="claude:search" content="Application perso de musculation : plan d'entraînement semaine, saisie des séances en direct ou après coup, calendrier des séances faites ou non, sauvegarde et reprise des données.">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#000;--card:#1c1c1e;--line:#2a2a2c;--text:#ececec;--muted:#8a8a8a;--dim:#5e5e60;--ok:#9fe1cb;--okbg:#17302a;--ko:#f0a5a5;--kobg:#351d1d;--btn:#d9d9d9}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#000;--card:#1c1c1e;--line:#2a2a2c;--text:#ececec;--muted:#8a8a8a;--dim:#5e5e60;--ok:#9fe1cb;--okbg:#17302a;--ko:#f0a5a5;--kobg:#351d1d;--btn:#d9d9d9;--orange:#D97757}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 main{max-width:520px;margin:0 auto;padding:12px 16px 104px}
 header{display:flex;align-items:center;gap:12px;padding:8px 4px 16px}
+header>svg{flex:0 0 auto}
+header>div{flex:1;text-align:center}
 header h1{font-size:20px;font-weight:500;margin:0}
 .muted{color:var(--muted);font-size:13px;margin:0}
 .card{background:var(--card);border:.5px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
 .big{font-size:24px;font-weight:500;margin:4px 0 0}
+.phrase{background:var(--orange);color:#1a0f0a;border-radius:16px;padding:16px 18px;margin:0 0 12px;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:18px;line-height:1.4}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid2 .card{margin-bottom:0}
 .btn{width:100%;min-height:46px;border:0;border-radius:12px;background:var(--btn);color:#111;font:inherit;font-weight:500;padding:0 14px;cursor:pointer;margin-top:10px}
-.btn.court{width:auto;flex:0 0 auto;margin-top:0}
+.court{width:auto;flex:0 0 auto;margin-top:0}
 .ghost{background:transparent;color:var(--text);border:.5px solid #4a4a4c}
 .row{display:flex;gap:10px;margin-top:10px;align-items:center}
 .row>*{flex:1}
@@ -36,6 +38,12 @@ nav button[aria-current="page"]{color:var(--text)}
 .alt{display:block;font:inherit;font-size:13px;color:var(--muted);background:none;border:0;padding:4px 0 0;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
 .timer{position:sticky;top:0;z-index:2;background:var(--bg);padding-top:8px}
 .timer .card{margin-bottom:0}
+.next{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:.5px solid var(--line)}
+.next:last-child{border-bottom:0}
+.wk{display:grid;grid-template-columns:72px 1fr auto;gap:8px;align-items:center;width:100%;background:none;border:0;border-bottom:.5px solid var(--line);color:var(--text);font:inherit;text-align:left;padding:10px 0;cursor:pointer}
+.wk:last-child{border-bottom:0}
+.wk:disabled{cursor:default;opacity:.55}
+.wk.cur{color:#fff;font-weight:500}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;margin-top:12px}
 .cal .h{color:var(--dim);font-size:12px}
 .cal>span{min-height:50px}
@@ -102,34 +110,10 @@ nav button[aria-current="page"]{color:var(--text)}
 
 <script>
 const PLAN={
-A:{t:'Haut Corps',ex:[
- ['Développé couché à la barre','4 × 8',35,'Développé couché haltères'],
- ['Tirage vertical poulie','4 × 10','','Tirage horizontal poulie'],
- ['Développé épaules machine','3 × 10','','Développé épaules haltères assis'],
- ['Rowing assis','3 × 10','','Rowing un bras haltère'],
- ['Curl haltères','3 × 12','','Curl barre'],
- ['Gainage planche','3 × 40 s','','Dead bug au sol']]},
-B:{t:'Bas Corps fort',ex:[
- ['Presse à cuisses','4 × 10',110,'Squat goblet haltère'],
- ['Hip thrust barre','3 × 10','','Pont fessier au sol'],
- ['Leg curl allongé','3 × 12','','Soulevé de terre roumain haltères'],
- ['Fentes haltères','3 × 10 par jambe','','Fentes marchées'],
- ['Mollets machine','4 × 15',50,'Mollets debout unilatéraux'],
- ['Relevés de jambes','3 × 12','','Relevés de genoux']]},
-C:{t:'Haut Corps fort',ex:[
- ['Développé incliné haltères (kg par main)','4 × 8',15,'Développé incliné Smith'],
- ['Tractions assistées','4 × 8','','Tirage horizontal poulie'],
- ['Élévations latérales haltères','3 × 12','','Élévations latérales poulie basse'],
- ['Pec deck','3 × 12','','Écarté haltères couché'],
- ['Extension triceps poulie','3 × 12','','Extension haltère au-dessus de la tête'],
- ['Crunch poulie haute','3 × 15','','Crunch au sol']]},
-D:{t:'Bas Corps léger',ex:[
- ['Squat Smith','3 × 10','','Squat goblet ou presse'],
- ['Soulevé de terre roumain haltères','3 × 10','','Good morning haltères'],
- ['Leg extension','3 × 12','','Step-up sur banc'],
- ['Abduction machine','3 × 15','','Pont latéral élastique'],
- ['Mollets assis','3 × 15','','Mollets debout unilatéraux'],
- ['Planche latérale','2 × 30 s par côté','','Planche latérale sur genoux']]}
+A:{t:'Haut Corps',ex:[['Développé couché à la barre','4 × 8',35,'Développé couché haltères'],['Tirage vertical poulie','4 × 10','','Tirage horizontal poulie'],['Développé épaules machine','3 × 10','','Développé épaules haltères assis'],['Rowing assis','3 × 10','','Rowing un bras haltère'],['Curl haltères','3 × 12','','Curl barre'],['Gainage planche','3 × 40 s','','Dead bug au sol']]},
+B:{t:'Bas Corps fort',ex:[['Presse à cuisses','4 × 10',110,'Squat goblet haltère'],['Hip thrust barre','3 × 10','','Pont fessier au sol'],['Leg curl allongé','3 × 12','','Soulevé de terre roumain haltères'],['Fentes haltères','3 × 10 par jambe','','Fentes marchées'],['Mollets machine','4 × 15',50,'Mollets debout unilatéraux'],['Relevés de jambes','3 × 12','','Relevés de genoux']]},
+C:{t:'Haut Corps fort',ex:[['Développé incliné haltères (kg par main)','4 × 8',15,'Développé incliné Smith'],['Tractions assistées','4 × 8','','Tirage horizontal poulie'],['Élévations latérales haltères','3 × 12','','Élévations latérales poulie basse'],['Pec deck','3 × 12','','Écarté haltères couché'],['Extension triceps poulie','3 × 12','','Extension haltère au-dessus de la tête'],['Crunch poulie haute','3 × 15','','Crunch au sol']]},
+D:{t:'Bas Corps léger',ex:[['Squat Smith','3 × 10','','Squat goblet ou presse'],['Soulevé de terre roumain haltères','3 × 10','','Good morning haltères'],['Leg extension','3 × 12','','Step-up sur banc'],['Abduction machine','3 × 15','','Pont latéral élastique'],['Mollets assis','3 × 15','','Mollets debout unilatéraux'],['Planche latérale','2 × 30 s par côté','','Planche latérale sur genoux']]}
 };
 const SCHED={1:'A',3:'B',5:'C',0:'D'};
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -142,6 +126,7 @@ const TODAY=iso(NOW);
 const kindOf=d=>SCHED[d.getDay()]||'cardio';
 const kindId=id=>kindOf(dOf(id));
 const fr=id=>dOf(id).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const frCourt=d=>d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'});
 let SEL=TODAY;
 let mem;
 try{mem=JSON.parse(localStorage.getItem('mhdream'))}catch(e){}
@@ -163,19 +148,26 @@ function go(v){
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{SEL=TODAY;go(b.dataset.go)});
 $('#today').textContent=NOW.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
 
+function debutSemaine(){const off=(NOW.getDay()+6)%7;const mon=new Date(NOW);mon.setDate(NOW.getDate()-off);return mon}
 function weekStats(){
-  const off=(NOW.getDay()+6)%7;
-  const mon=new Date(NOW);mon.setDate(NOW.getDate()-off);
-  let m=0,c=0;
-  for(let i=0;i<7;i++){
-    const d=new Date(mon);d.setDate(mon.getDate()+i);
-    const e=mem.e[iso(d)];
-    if(e&&e.st==='done'){kindOf(d)==='cardio'?c++:m++}
-  }
+  const mon=debutSemaine();let m=0,c=0;
+  for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const e=mem.e[iso(d)];if(e&&e.st==='done'){kindOf(d)==='cardio'?c++:m++}}
   return{m,c};
 }
 function setStatus(st){const e=ent(SEL);e.st=st;e.k=kindId(SEL);save();go(cur)}
 function clearStatus(){delete ent(SEL).st;save();go(cur)}
+
+function prochaines(){
+  let h='';
+  for(let i=1;i<=3;i++){
+    const d=new Date(NOW);d.setDate(NOW.getDate()+i);
+    const k=kindOf(d);
+    const quand=(i===1?'Demain, ':'')+d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+    const quoi=k==='cardio'?'Cardio':k+' : '+PLAN[k].t+', 6h00';
+    h+=`<div class="next"><span>${quand}</span><span class="muted">${quoi}</span></div>`;
+  }
+  return h;
+}
 
 function home(){
   SEL=TODAY;
@@ -187,13 +179,30 @@ function home(){
   }else{
     carte=`<div class="card"><p class="muted">Aujourd'hui, 6h00</p><p class="big">${k} : ${PLAN[k].t}</p>${e.st?statut:`<button class="btn" onclick="go('seance')">Démarrer la séance</button><button class="btn ghost" onclick="setStatus('missed')">Séance non faite</button>`}</div>`;
   }
-  $('#home').innerHTML=carte+`<div class="grid2"><div class="card"><p class="muted">Musculation cette semaine</p><p class="big">${w.m} / 4</p></div><div class="card"><p class="muted">Cardio cette semaine</p><p class="big">${w.c} / 3</p></div></div>`;
+  $('#home').innerHTML=
+    `<p class="phrase">Pour être prêt pour l’Everest et ton Amour !</p>`+
+    carte+
+    `<div class="card"><p class="muted" style="margin-bottom:4px">Prochaines séances</p>${prochaines()}</div>`+
+    `<div class="grid2"><div class="card"><p class="muted">Musculation cette semaine</p><p class="big">${w.m} / 4</p></div><div class="card"><p class="muted">Cardio cette semaine</p><p class="big">${w.c} / 3</p></div></div>`;
 }
 
 function val(i,f,def){const e=mem.e[SEL]||{};return (e.v&&e.v[i]&&e.v[i][f]!==undefined)?e.v[i][f]:def}
 function field(i,f,v){const e=ent(SEL);e.v=e.v||{};(e.v[i]=e.v[i]||{})[f]=v;save()}
 function swap(i){const e=ent(SEL);e.alt=e.alt||{};e.alt[i]=!e.alt[i];save();seance()}
 function note(v){ent(SEL).note=v;save()}
+
+function semaine(){
+  const mon=debutSemaine();let h='';
+  for(let i=0;i<7;i++){
+    const d=new Date(mon);d.setDate(mon.getDate()+i);
+    const id=iso(d),e=mem.e[id]||{},k=kindOf(d);
+    const futur=id>TODAY,auj=id===TODAY;
+    const etat=e.st==='done'?'faite':e.st==='missed'?'non faite':auj?'aujourd\'hui':futur?'à venir':'non renseignée';
+    const quoi=k==='cardio'?'Cardio':k+' : '+PLAN[k].t;
+    h+=`<button class="wk${id===SEL?' cur':''}" ${futur?'disabled':''} onclick="ouvrir('${id}')"><span class="muted">${frCourt(d)}</span><span>${quoi}</span><span class="muted">${etat}</span></button>`;
+  }
+  return `<div class="card"><p class="muted" style="margin-bottom:4px">Cette semaine</p>${h}</div>`;
+}
 
 function seance(){
   const k=kindId(SEL),past=SEL!==TODAY,e=mem.e[SEL]||{};
@@ -202,32 +211,27 @@ function seance(){
   const retour=past?`<button class="btn ghost" onclick="go('calendrier')">Retour au calendrier</button>`:'';
   const statut=e.st?`<p class="muted" style="margin-top:8px">${e.st==='done'?'Enregistrée comme faite':'Enregistrée comme non faite'}</p>`:'';
   if(k==='cardio'){
-    $('#seance').innerHTML=`<div class="card"><p class="muted">${titre}</p><p class="big">Cardio : course ou vélo</p>${statut}<div class="row"><button class="btn" onclick="setStatus('done')">Cardio fait</button><button class="btn ghost" onclick="setStatus('missed')">Non fait</button></div>${retour}</div>`;
+    $('#seance').innerHTML=`<div class="card"><p class="muted">${titre}</p><p class="big">Cardio : course ou vélo</p>${statut}<div class="row"><button class="btn" onclick="setStatus('done')">Cardio fait</button><button class="btn ghost" onclick="setStatus('missed')">Non fait</button></div>${retour}</div>`+semaine();
     return;
   }
   const P=PLAN[k];
   const lignes=P.ex.map((x,i)=>{
-    const alt=!!(e.alt&&e.alt[i]);
-    const nom=alt?x[3]:x[0];
+    const alt=!!(e.alt&&e.alt[i]);const nom=alt?x[3]:x[0];
     const libelle=alt?'Revenir à '+x[0]:'Alternative si indisponible : '+x[3];
     return `<div class="ex"><h3>${nom}</h3><p class="muted">${x[1]}</p><button class="alt" onclick="swap(${i})">${libelle}</button><div class="row"><input type="number" inputmode="decimal" placeholder="kg" aria-label="Charge ${nom}" value="${val(i,'l',x[2])}" onchange="field(${i},'l',this.value)"><input type="number" inputmode="numeric" placeholder="reps" aria-label="Répétitions ${nom}" value="${val(i,'r','')}" onchange="field(${i},'r',this.value)"></div></div>`;
   }).join('');
   const haut=past
-    ? `<div class="card"><p class="muted">${titre}</p><p class="big">${k} : ${P.t}</p>${statut}${retour}</div>`
-    : `<div class="timer"><div class="card"><div class="row" style="margin:0"><div><p class="muted">Séance ${k}, durée</p><p class="big" id="chrono">0:00</p></div><button class="btn ghost court" onclick="repos()">Repos 90 s</button></div><p class="muted" id="rest" aria-live="polite"></p></div></div>`;
-  $('#seance').innerHTML=`
-    ${past?'':haut}
-    ${past?`<div class="card"><p class="muted">Repos</p><div class="row" style="margin-top:0"><button class="btn ghost" onclick="repos()">Repos 90 s</button></div><p class="muted" id="rest" aria-live="polite"></p></div>`:''}
-    <div class="card"><p class="muted">${k} : ${P.t}</p>${lignes}</div>
-    <div class="card"><p class="muted">Note de séance</p><textarea aria-label="Note de séance" placeholder="Sensations, sommeil, douleurs" onchange="note(this.value)">${e.note||''}</textarea>
-      <button class="btn" onclick="setStatus('done')">${past?'Enregistrer comme faite':'Terminer la séance'}</button>
-      <button class="btn ghost" onclick="setStatus('missed')">Séance non faite</button>
-      ${past?'':''}
-    </div>
-    ${past?'':''}`;
-  if(past){$('#seance').insertAdjacentHTML('afterbegin',haut)}
-  if(past&&!e.st){/* pas de statut encore */}
-  chrono();tick();
+    ?`<div class="card"><p class="muted">${titre}</p><p class="big">${k} : ${P.t}</p>${statut}${retour}</div>`
+    :`<div class="timer"><div class="card"><div class="row" style="margin:0"><div><p class="muted">Séance ${k}, durée</p><p class="big" id="chrono">0:00</p></div><button class="btn ghost court" onclick="repos()">Repos 90 s</button></div><p class="muted" id="rest" aria-live="polite"></p></div></div>`;
+  const reposPast=past?`<div class="card"><button class="btn ghost" onclick="repos()">Repos 90 s</button><p class="muted" id="rest" aria-live="polite"></p></div>`:'';
+  $('#seance').innerHTML=haut+
+    `<div class="card"><p class="muted">${k} : ${P.t}</p>${lignes}</div>`+
+    reposPast+
+    `<div class="card"><p class="muted">Note de séance</p><textarea aria-label="Note de séance" placeholder="Sensations, sommeil, douleurs" onchange="note(this.value)">${e.note||''}</textarea>`+
+    `<button class="btn" onclick="setStatus('done')">${past?'Enregistrer comme faite':'Terminer la séance'}</button>`+
+    `<button class="btn ghost" onclick="setStatus('missed')">Séance non faite</button></div>`+
+    semaine();
+  chronoMaj();tick();
 }
 
 let finRepos=0;
@@ -238,13 +242,13 @@ function tick(){
   if(s>0){r.textContent='Repos : '+s+' s'}
   else if(s>-1){r.textContent='Repos terminé';if(navigator.vibrate)navigator.vibrate([200,100,200])}
 }
-function chrono(){
+function chronoMaj(){
   const e=mem.e[TODAY],c=$('#chrono');
   if(!c||SEL!==TODAY||!e||!e.start)return;
   const s=Math.floor((Date.now()-e.start)/1000);
   c.textContent=Math.floor(s/60)+':'+pad(s%60)+(s>=3600?' (plus d\'une heure)':'');
 }
-setInterval(()=>{chrono();tick()},1000);
+setInterval(()=>{chronoMaj();tick()},1000);
 
 let cm=new Date(NOW.getFullYear(),NOW.getMonth(),1);
 function mo(d){cm=new Date(cm.getFullYear(),cm.getMonth()+d,1);cal()}
@@ -258,7 +262,7 @@ function cal(){
   for(let d=1;d<=n;d++){
     const dt=new Date(y,m,d),id=iso(dt),e=mem.e[id]||{},k=kindOf(dt),futur=id>TODAY;
     const cls=(e.st==='done'?'ok':e.st==='missed'?'ko':'')+(id===TODAY?' today':'');
-    h+=`<button class="${cls.trim()}" ${futur?'disabled':''} onclick="ouvrir('${id}')" aria-label="${d} ${MOIS[m]}, ${k==='cardio'?'cardio':'muscu '+k}">${d}<small>${k==='cardio'?'—':k}</small></button>`;
+    h+=`<button class="${cls.trim()}" ${futur?'disabled':''} onclick="ouvrir('${id}')">${d}<small>${k==='cardio'?'—':k}</small></button>`;
     if(e.st)liste+=`<button onclick="ouvrir('${id}')">${d}/${pad(m+1)} · ${k==='cardio'?'Cardio':'Muscu '+k} : ${e.st==='done'?'faite':'non faite'}</button>`;
   }
   $('#cal').innerHTML=h;
