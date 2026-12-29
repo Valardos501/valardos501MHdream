@@ -29,8 +29,8 @@ header h1{font-size:20px;font-weight:500;margin:0}
 input,textarea{width:100%;background:#2a2a2c;color:var(--text);border:0;border-radius:10px;padding:10px;font:inherit;font-size:16px}
 input{height:42px}
 textarea{min-height:70px;margin-top:10px}
-nav{position:fixed;left:0;right:0;bottom:0;background:#0b0b0b;border-top:.5px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;min-height:56px;cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0b0b0b;border-top:.5px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{background:none;border:0;color:var(--muted);font:inherit;font-size:12px;min-height:56px;cursor:pointer}
 nav button[aria-current="page"]{color:var(--text)}
 .ex{padding:12px 0;border-bottom:.5px solid var(--line)}
 .ex:last-child{border-bottom:0}
@@ -56,6 +56,11 @@ nav button[aria-current="page"]{color:var(--text)}
 .list button{display:block;width:100%;background:none;border:0;color:var(--text);font:inherit;text-align:left;padding:8px 0;border-bottom:.5px solid var(--line);cursor:pointer}
 .list button:last-child{border-bottom:0}
 #msg{font-size:13px;color:var(--muted);margin:8px 0 0;min-height:18px}
+.jours{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:12px;color:var(--muted)}
+.jours>div{background:#141416;border-radius:8px;padding:8px 0}
+.jours b{display:block;color:var(--text);font-weight:500;font-size:14px}
+.tip{margin:0;padding:10px 0;border-bottom:.5px solid var(--line)}
+.tip:last-child{border-bottom:0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -70,6 +75,8 @@ nav button[aria-current="page"]{color:var(--text)}
   </header>
 
   <section data-view="accueil"><div id="home"></div></section>
+
+  <section data-view="programme"><div id="programme"></div></section>
 
   <section data-view="seance"><div id="seance"></div></section>
 
@@ -103,6 +110,7 @@ nav button[aria-current="page"]{color:var(--text)}
 
 <nav>
   <button data-go="accueil">Accueil</button>
+  <button data-go="programme">Programme</button>
   <button data-go="seance">Séance</button>
   <button data-go="calendrier">Calendrier</button>
   <button data-go="donnees">Données</button>
@@ -141,6 +149,7 @@ function go(v){
   document.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);
   document.querySelectorAll('nav button').forEach(b=>{b.dataset.go===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
   if(v==='accueil')home();
+  if(v==='programme')programme();
   if(v==='seance')seance();
   if(v==='calendrier')cal();
   window.scrollTo(0,0);
@@ -232,6 +241,17 @@ function seance(){
     `<button class="btn ghost" onclick="setStatus('missed')">Séance non faite</button></div>`+
     semaine();
   chronoMaj();tick();
+}
+
+function programme(){
+  const ordre=[1,2,3,4,5,6,0],jours=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+  const semaine='<div class="jours">'+ordre.map((g,i)=>`<div>${jours[i]}<b>${SCHED[g]||'—'}</b></div>`).join('')+'</div>';
+  const details=['A','B','C','D'].map(k=>`<div class="card"><p class="muted">Séance ${k}</p><p class="big">${PLAN[k].t}</p>`+
+    PLAN[k].ex.map(x=>`<div class="ex"><h3>${x[0]}</h3><p class="muted">${x[1]}${x[2]!==''?' · départ '+x[2]+(k==='C'?' kg par main':' kg'):''}</p><p class="muted">Alternative : ${x[3]}</p></div>`).join('')+
+    `</div>`).join('');
+  const conseils=['Quand le haut de la fourchette de répétitions est atteint sur toutes les séries, ajoute une série à cet exercice la semaine suivante.','Ne fais évoluer qu’un exercice à la fois, pour savoir ce qui fait progresser.','Repère : 10 à 20 séries par groupe musculaire et par semaine. Au-delà, la récupération devient difficile.','Une semaine plus légère (moitié du volume) toutes les 4 à 6 semaines, pour récupérer.','Si le sommeil ou les douleurs se dégradent, garde le volume actuel au lieu d’en ajouter.'];
+  const vol=`<div class="card"><p class="muted" style="margin-bottom:4px">Augmenter le volume</p>${conseils.map(t=>`<p class="tip">${t}</p>`).join('')}</div>`;
+  $('#programme').innerHTML=`<div class="card"><p class="muted" style="margin-bottom:8px">Structure de la semaine</p>${semaine}<p class="muted" style="margin-top:10px">Muscu le lundi, mercredi, vendredi et dimanche. Cardio les autres jours, marqué par un tiret.</p></div>`+details+vol;
 }
 
 let finRepos=0;
